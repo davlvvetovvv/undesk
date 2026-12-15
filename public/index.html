@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>UNDESK</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="binary-wall" aria-hidden="true" id="binaryWall"></div>
+  <header class="topbar">
+    <a class="brand" href="#" data-page="home">UNDESK</a>
+    <nav>
+      <button data-page="home">Главная</button>
+      <button data-page="about">О сайте</button>
+      <button data-page="sections">Разделы</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="login" class="view active">
+      <div class="login-panel">
+        <p class="eyebrow">PRIVATE SPACE</p>
+        <h1>Вход</h1>
+        <form id="loginForm">
+          <input id="accessCode" type="password" inputmode="numeric" placeholder="Код доступа" autocomplete="current-password" required>
+          <button class="primary" type="submit">Войти</button>
+        </form>
+        <p id="loginError" class="error"></p>
+      </div>
+    </section>
+
+    <section id="home" class="view">
+      <div class="hero">
+        <p class="eyebrow">A PRIVATE PLACE</p>
+        <h1>UNDESK</h1>
+        <p class="muted">Личное пространство.</p>
+        <button class="primary" data-page="sections">Открыть разделы</button>
+      </div>
+    </section>
+
+    <section id="about" class="view narrow">
+      <p class="eyebrow">ABOUT</p>
+      <h1>О сайте</h1>
+      <p class="about-copy">Мы создаём нечто большее. То, что пока остаётся тайной, однажды станет явью.</p>
+    </section>
+
+    <section id="sections" class="view">
+      <p class="eyebrow">YOUR SPACE</p>
+      <h1>Разделы</h1>
+      <div class="cards">
+        <button class="section-card" data-section="personal"><span>01</span><strong>Личное</strong><small>Личные заметки</small></button>
+        <button class="section-card" data-section="ideas"><span>02</span><strong>Идеи</strong><small>Мысли и планы</small></button>
+        <button class="section-card" data-section="archive"><span>03</span><strong>Архив</strong><small>Сохранённое</small></button>
+      </div>
+    </section>
+
+    <section id="editor" class="view narrow">
+      <button class="back" data-page="sections">← Назад к разделам</button>
+      <p class="eyebrow">SHARED NOTES</p>
+      <h1 id="editorTitle">Личное</h1>
+      <textarea id="editorText" maxlength="20000" placeholder="Начни писать..."></textarea>
+      <div class="editor-footer">
+        <span id="saveStatus" class="muted">Изменения сохраняются на сервере.</span>
+        <button id="saveButton" class="primary">Сохранить</button>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>UNDESK</span><button id="logoutButton" class="logout">Выйти</button></footer>
+  <script src="/app.js"></script>
+</body>
+</html>
