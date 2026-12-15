@@ -4,22 +4,11 @@ const pageNames = { login: "Вход", home: "Главная", about: "О сай
 let currentSection = "personal";
 let content = { personal: "", ideas: "", archive: "" };
 let loggedIn = false;
-let isAdmin = false;
 let saveTimer;
 
-function analyticsAllowed() { return localStorage.getItem("undeskAnalyticsConsent") === "yes"; }
-function sendAnalytics(eventType, page) {
-  if (!analyticsAllowed()) return;
-  fetch("/api/analytics", {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ eventType, page })
-  }).catch(() => {});
-}
+
 function show(id) {
   views.forEach(v => v.classList.toggle("active", v.id === id));
-  sendAnalytics("pageview", id);
 }
 function setStatus(text) {
   document.getElementById("saveStatus").textContent = text;
@@ -45,9 +34,6 @@ async function enter() {
   loggedIn = true;
   document.getElementById("login").classList.remove("active");
   document.querySelectorAll(".topbar nav button, .brand").forEach(el => el.style.display = "");
-  const me = await api("/api/me");
-  isAdmin = me.isAdmin === true;
-  document.getElementById("statsButton").hidden = !isAdmin;
   await loadData();
   show("home");
 }
@@ -93,79 +79,9 @@ async function save() {
 document.getElementById("logoutButton").addEventListener("click", async () => {
   try { await api("/api/logout", { method: "POST" }); } catch {}
   loggedIn = false;
-  isAdmin = false;
-  document.getElementById("statsButton").hidden = true;
   show("login");
 });
-async function loadStats() {
-  const box = document.getElementById("statsContent");
-  box.textContent = "Загрузка статистики...";
-  try {
-    const data = await api("/api/analytics/stats");
-    const rows = data.recent.map(item => {
-      const date = new Date(item.created_at).toLocaleString("ru-RU");
-      const type = item.event_type === "visit" ? "Посещение" : "Раздел";
-      const page = pageNames[item.page] || item.page;
-      return `<tr><td>${date}</td><td>${type}: ${page}</td><td>${item.device}</td><td>${item.browser}</td></tr>`;
-    }).join("");
-    box.innerHTML = `
-      <div class="stats-summary">
-        <div><strong>${data.totals.visits}</strong><span>Посещений</span></div>
-        <div><strong>${data.totals.pageviews}</strong><span>Просмотров разделов</span></div>
-      </div>
-      <h2>Последние события</h2>
-      <div class="stats-table-wrap"><table class="stats-table">
-        <thead><tr><th>Время</th><th>Событие</th><th>Устройство</th><th>Браузер</th></tr></thead>
-        <tbody>${rows || '<tr><td colspan="4">Пока нет данных</td></tr>'}</tbody>
-      </table></div>`;
-  } catch (err) { box.textContent = "Не удалось загрузить статистику: " + err.message; }
-}
-document.getElementById("adminButton").addEventListener("click", async () => {
-  if (!loggedIn) return;
-  if (!isAdmin) {
-    const code = window.prompt("Введите администраторский код:");
-    if (code === null) return;
-    try {
-      await api("/api/admin/login", { method: "POST", body: JSON.stringify({ code }) });
-      isAdmin = true;
-      document.getElementById("statsButton").hidden = false;
-      show("stats");
-      await loadStats();
-    } catch (err) {
-      window.alert(err.message);
-    }
-    return;
-  }
-  show("stats");
-  await loadStats();
-});
-document.getElementById("statsButton").addEventListener("click", async () => {
-  if (!loggedIn || !isAdmin) return;
-  show("stats");
-  await loadStats();
-});
-document.getElementById("refreshStats").addEventListener("click", loadStats);
 
-function setupConsent() {
-  const banner = document.getElementById("analyticsNotice");
-  if (localStorage.getItem("undeskAnalyticsConsent")) {
-    banner.hidden = true;
-    return;
-  }
-  banner.hidden = false;
-  document.getElementById("analyticsAccept").addEventListener("click", () => {
-    localStorage.setItem("undeskAnalyticsConsent", "yes");
-    banner.hidden = true;
-    if (!sessionStorage.getItem("undeskVisitRecorded")) {
-      sendAnalytics("visit", document.querySelector(".view.active")?.id || "login");
-      sessionStorage.setItem("undeskVisitRecorded", "yes");
-    }
-  });
-  document.getElementById("analyticsDecline").addEventListener("click", () => {
-    localStorage.setItem("undeskAnalyticsConsent", "no");
-    banner.hidden = true;
-  });
-}
 function makeBinary() {
   const wall = document.getElementById("binaryWall");
   const pattern = "1010101 0101010 0011010 1100101 ";
@@ -180,7 +96,6 @@ function makeBinary() {
   }
 }
 makeBinary();
-setupConsent();
 checkSession();
 setInterval(async () => {
   if (!loggedIn || !document.getElementById("editor").classList.contains("active")) return;
@@ -196,7 +111,7 @@ setInterval(async () => {
 async function checkSession() {
   try {
     const me = await api("/api/me");
-    if (me.authenticated) { isAdmin = me.isAdmin === true; await enter(); }
+    if (me.authenticated) await enter();
     else show("login");
   } catch { show("login"); }
 }

@@ -9,7 +9,6 @@ const PORT = process.env.PORT || 3000;
 const ACCESS_CODE = process.env.ACCESS_CODE;
 const SESSION_SECRET = process.env.SESSION_SECRET;
 const DATABASE_URL = process.env.DATABASE_URL;
-const ADMIN_CODE = process.env.ADMIN_CODE;
 
 if (!ACCESS_CODE || !SESSION_SECRET || !DATABASE_URL) {
   console.error("Missing ACCESS_CODE, SESSION_SECRET, or DATABASE_URL environment variable.");
@@ -49,16 +48,6 @@ async function initDb() {
     )
   `);
   await pool.query(`INSERT INTO shared_content (id) VALUES (1) ON CONFLICT (id) DO NOTHING`);
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS analytics_events (
-      id BIGSERIAL PRIMARY KEY,
-      event_type TEXT NOT NULL CHECK (event_type IN ('visit', 'pageview')),
-      page TEXT NOT NULL,
-      device TEXT NOT NULL,
-      browser TEXT NOT NULL,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `);
 }
 
 function requireAuth(req, res, next) {
@@ -97,13 +86,6 @@ app.get("/api/me", (req, res) => {
   });
 });
 
-app.post("/api/admin/login", requireAuth, loginLimiter, (req, res) => {
-  if (!ADMIN_CODE) return res.status(503).json({ error: "Администраторский доступ ещё не настроен." });
-  const code = String(req.body?.code ?? "");
-  if (code !== ADMIN_CODE) return res.status(401).json({ error: "Неверный администраторский код." });
-  req.session.isAdmin = true;
-  res.json({ ok: true });
-});
 
 app.get("/api/data", requireAuth, async (req, res, next) => {
   try {
@@ -136,41 +118,6 @@ app.put("/api/data", requireAuth, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// Analytics are recorded only after the visitor accepts the notice.
-// Raw IP addresses and full user-agent strings are never stored.
-app.post("/api/analytics", async (req, res, next) => {
-  try {
-    const { eventType, page } = req.body || {};
-    const allowedPages = ["login", "home", "about", "sections", "editor", "personal", "ideas", "archive"];
-    if (!["visit", "pageview"].includes(eventType) || !allowedPages.includes(page)) {
-      return res.status(400).json({ error: "Некорректное событие." });
-    }
-    const ua = String(req.headers["user-agent"] || "").slice(0, 1000);
-    await pool.query(
-      "INSERT INTO analytics_events (event_type, page, device, browser) VALUES ($1, $2, $3, $4)",
-      [eventType, page, classifyDevice(ua), classifyBrowser(ua)]
-    );
-    res.json({ ok: true });
-  } catch (err) { next(err); }
-});
-
-app.get("/api/analytics/stats", requireAuth, async (req, res, next) => {
-  if (req.session?.isAdmin !== true) return res.status(403).json({ error: "Нет доступа." });
-  try {
-    const [totals, recent] = await Promise.all([
-      pool.query(`
-        SELECT COUNT(*) FILTER (WHERE event_type = 'visit')::int AS visits,
-               COUNT(*) FILTER (WHERE event_type = 'pageview')::int AS pageviews
-        FROM analytics_events
-      `),
-      pool.query(`
-        SELECT event_type, page, device, browser, created_at
-        FROM analytics_events ORDER BY created_at DESC LIMIT 100
-      `)
-    ]);
-    res.json({ totals: totals.rows[0], recent: recent.rows });
-  } catch (err) { next(err); }
-});
 
 app.use(express.static("public"));
 app.use((err, req, res, next) => {

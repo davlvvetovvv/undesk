@@ -1,25 +1,13 @@
 
-/* UNDESK analytics additions */
-.analytics-notice{position:fixed;z-index:20;left:16px;right:16px;bottom:16px;max-width:760px;margin:auto;padding:18px 20px;background:#111;border:1px solid #444;color:#eee;box-shadow:0 12px 40px #000b}
-.analytics-notice p{margin:0 0 14px;line-height:1.55;font-size:14px}
-.analytics-notice div{display:flex;gap:10px;flex-wrap:wrap}
-.analytics-notice button{padding:9px 14px;background:#181818;border:1px solid #555;color:#eee;cursor:pointer}
-.analytics-notice button.primary{background:#eee;color:#111;border-color:#eee}
-.stats-content{margin-top:24px}
-.stats-summary{display:flex;gap:14px;flex-wrap:wrap;margin:20px 0 30px}
-.stats-summary div{min-width:150px;padding:18px;border:1px solid #333;background:#0d0d0d;display:flex;flex-direction:column;gap:8px}
-.stats-summary strong{font-size:30px;font-weight:500}
-.stats-summary span{font-size:12px;color:#999}
-.stats-table-wrap{overflow-x:auto}
-.stats-table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
-.stats-table th,.stats-table td{padding:12px 10px;border-bottom:1px solid #292929;white-space:nowrap}
-.stats-table th{color:#999;font-weight:400}
-
-/* UNDESK.cc identity */
-.brand{display:inline-flex;align-items:center;gap:10px;font-weight:850;letter-spacing:.11em}
-.brand-mark{width:30px;height:30px;flex:none}
-.brand-domain{font-weight:850;letter-spacing:.04em}
-.hero h1{font-weight:900;letter-spacing:.14em}
+/* UNDESK.cc wordmark */
+.brand{
+  display:inline-flex;
+  align-items:center;
+  font-weight:900;
+  letter-spacing:.11em;
+}
+.hero h1{
+  font-weight:900;
+  letter-spacing:.14em;
+}
 h1{font-weight:800}
-.footer-actions{display:flex;align-items:center;gap:16px}
-#statsButton[hidden]{display:none!important}

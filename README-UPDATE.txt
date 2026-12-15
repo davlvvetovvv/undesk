@@ -1,17 +1,16 @@
-UNDESK.cc — branding + owner-only analytics update
+UNDESK.cc — simplified update (no analytics)
 
-Replace in the GitHub repository:
+Replace these files in your GitHub repository:
 - server.js
 - public/app.js
 - public/index.html
 
-Append the full contents of public/analytics-additions.css to the END of your existing public/style.css.
-Do not replace your existing style.css with the additions file.
+Append the contents of public/analytics-additions.css to the END of your existing public/style.css.
+Do not replace your existing style.css.
 
-Then in Render → Web Service undesk → Environment add:
-- Key: ADMIN_CODE
-- Value: a separate long random secret code, different from ACCESS_CODE.
-Do not share this value. This code unlocks the private statistics page.
+This version removes all visitor analytics, statistics pages, consent banner, admin statistics access,
+and the custom spiral mark. It keeps the bold monochrome UNDESK.cc wordmark and shared notes/login.
 
-Commit changes in GitHub. Render should deploy automatically.
-The statistics API also checks the admin session server-side, so hiding the button alone is not the security measure.
+No ADMIN_CODE environment variable is needed. You can leave any old ADMIN_CODE variable in Render;
+this version does not use it.
+Commit the changes in GitHub. Render should deploy automatically.
