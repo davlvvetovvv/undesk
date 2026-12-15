@@ -15,9 +15,9 @@
       <button data-page="home">Главная</button>
       <button data-page="about">О сайте</button>
       <button data-page="sections">Разделы</button>
+      <button id="statsButton" type="button">Статистика</button>
     </nav>
   </header>
-
   <main>
     <section id="login" class="view active">
       <div class="login-panel">
@@ -30,7 +30,6 @@
         <p id="loginError" class="error"></p>
       </div>
     </section>
-
     <section id="home" class="view">
       <div class="hero">
         <p class="eyebrow">A PRIVATE PLACE</p>
@@ -39,13 +38,11 @@
         <button class="primary" data-page="sections">Открыть разделы</button>
       </div>
     </section>
-
     <section id="about" class="view narrow">
       <p class="eyebrow">ABOUT</p>
       <h1>О сайте</h1>
       <p class="about-copy">Мы создаём нечто большее. То, что пока остаётся тайной, однажды станет явью.</p>
     </section>
-
     <section id="sections" class="view">
       <p class="eyebrow">YOUR SPACE</p>
       <h1>Разделы</h1>
@@ -55,7 +52,6 @@
         <button class="section-card" data-section="archive"><span>03</span><strong>Архив</strong><small>Сохранённое</small></button>
       </div>
     </section>
-
     <section id="editor" class="view narrow">
       <button class="back" data-page="sections">← Назад к разделам</button>
       <p class="eyebrow">SHARED NOTES</p>
@@ -66,8 +62,18 @@
         <button id="saveButton" class="primary">Сохранить</button>
       </div>
     </section>
+    <section id="stats" class="view narrow">
+      <p class="eyebrow">SITE ANALYTICS</p>
+      <h1>Статистика</h1>
+      <p class="muted">Данные собираются только после согласия посетителя. IP-адреса не сохраняются.</p>
+      <button id="refreshStats" class="primary" type="button">Обновить</button>
+      <div id="statsContent" class="stats-content">Загрузка...</div>
+    </section>
   </main>
-
+  <div id="analyticsNotice" class="analytics-notice" hidden>
+    <p>UNDESK использует простую статистику посещений: время, тип устройства, браузер и открытые разделы. IP-адреса и личные данные не сохраняются. Разрешить сбор этой статистики?</p>
+    <div><button id="analyticsAccept" class="primary" type="button">Разрешить</button><button id="analyticsDecline" type="button">Не разрешать</button></div>
+  </div>
   <footer><span>UNDESK</span><button id="logoutButton" class="logout">Выйти</button></footer>
   <script src="/app.js"></script>
 </body>

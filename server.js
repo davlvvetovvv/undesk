@@ -17,9 +17,7 @@ if (!ACCESS_CODE || !SESSION_SECRET || !DATABASE_URL) {
 
 const pool = new Pool({
   connectionString: DATABASE_URL,
-  ssl: process.env.NODE_ENV === "production"
-    ? { rejectUnauthorized: false }
-    : undefined
+  ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : undefined
 });
 
 app.set("trust proxy", 1);
@@ -49,10 +47,16 @@ async function initDb() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
+  await pool.query(`INSERT INTO shared_content (id) VALUES (1) ON CONFLICT (id) DO NOTHING`);
   await pool.query(`
-    INSERT INTO shared_content (id)
-    VALUES (1)
-    ON CONFLICT (id) DO NOTHING
+    CREATE TABLE IF NOT EXISTS analytics_events (
+      id BIGSERIAL PRIMARY KEY,
+      event_type TEXT NOT NULL CHECK (event_type IN ('visit', 'pageview')),
+      page TEXT NOT NULL,
+      device TEXT NOT NULL,
+      browser TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
   `);
 }
 
@@ -61,20 +65,30 @@ function requireAuth(req, res, next) {
   return res.status(401).json({ error: "Нужно войти." });
 }
 
+function classifyDevice(ua) {
+  if (/ipad|tablet/i.test(ua)) return "Планшет";
+  if (/mobi|android|iphone|ipod/i.test(ua)) return "Телефон";
+  return "Компьютер";
+}
+function classifyBrowser(ua) {
+  if (/edg\//i.test(ua)) return "Edge";
+  if (/opr\/|opera/i.test(ua)) return "Opera";
+  if (/firefox\//i.test(ua)) return "Firefox";
+  if (/chrome\//i.test(ua) && !/edg\//i.test(ua)) return "Chrome";
+  if (/safari\//i.test(ua) && !/chrome\//i.test(ua)) return "Safari";
+  return "Другой";
+}
+
 app.post("/api/login", loginLimiter, (req, res) => {
   const code = String(req.body?.code ?? "");
-  if (code !== ACCESS_CODE) {
-    return res.status(401).json({ error: "Неверный код доступа." });
-  }
+  if (code !== ACCESS_CODE) return res.status(401).json({ error: "Неверный код доступа." });
   req.session = { authenticated: true };
   res.json({ ok: true });
 });
-
 app.post("/api/logout", (req, res) => {
   req.session = null;
   res.json({ ok: true });
 });
-
 app.get("/api/me", (req, res) => {
   res.json({ authenticated: req.session?.authenticated === true });
 });
@@ -107,6 +121,41 @@ app.put("/api/data", requireAuth, async (req, res, next) => {
       [JSON.stringify(content)]
     );
     res.json({ content: result.rows[0].content, updatedAt: result.rows[0].updated_at });
+  } catch (err) { next(err); }
+});
+
+// Analytics are recorded only after the visitor accepts the notice.
+// Raw IP addresses and full user-agent strings are never stored.
+app.post("/api/analytics", async (req, res, next) => {
+  try {
+    const { eventType, page } = req.body || {};
+    const allowedPages = ["login", "home", "about", "sections", "editor", "personal", "ideas", "archive"];
+    if (!["visit", "pageview"].includes(eventType) || !allowedPages.includes(page)) {
+      return res.status(400).json({ error: "Некорректное событие." });
+    }
+    const ua = String(req.headers["user-agent"] || "").slice(0, 1000);
+    await pool.query(
+      "INSERT INTO analytics_events (event_type, page, device, browser) VALUES ($1, $2, $3, $4)",
+      [eventType, page, classifyDevice(ua), classifyBrowser(ua)]
+    );
+    res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
+app.get("/api/analytics/stats", requireAuth, async (req, res, next) => {
+  try {
+    const [totals, recent] = await Promise.all([
+      pool.query(`
+        SELECT COUNT(*) FILTER (WHERE event_type = 'visit')::int AS visits,
+               COUNT(*) FILTER (WHERE event_type = 'pageview')::int AS pageviews
+        FROM analytics_events
+      `),
+      pool.query(`
+        SELECT event_type, page, device, browser, created_at
+        FROM analytics_events ORDER BY created_at DESC LIMIT 100
+      `)
+    ]);
+    res.json({ totals: totals.rows[0], recent: recent.rows });
   } catch (err) { next(err); }
 });
 
