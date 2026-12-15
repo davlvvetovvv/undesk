@@ -14,3 +14,12 @@
 .stats-table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
 .stats-table th,.stats-table td{padding:12px 10px;border-bottom:1px solid #292929;white-space:nowrap}
 .stats-table th{color:#999;font-weight:400}
+
+/* UNDESK.cc identity */
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:850;letter-spacing:.11em}
+.brand-mark{width:30px;height:30px;flex:none}
+.brand-domain{font-weight:850;letter-spacing:.04em}
+.hero h1{font-weight:900;letter-spacing:.14em}
+h1{font-weight:800}
+.footer-actions{display:flex;align-items:center;gap:16px}
+#statsButton[hidden]{display:none!important}

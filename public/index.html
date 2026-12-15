@@ -4,18 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808">
-  <title>UNDESK</title>
+  <title>UNDESK.cc</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <div class="binary-wall" aria-hidden="true" id="binaryWall"></div>
   <header class="topbar">
-    <a class="brand" href="#" data-page="home">UNDESK</a>
+    <a class="brand" href="#" data-page="home" aria-label="UNDESK.cc">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M25 5.5c-10.5 0-18.7 7.3-18.7 17.1 0 8.2 6.1 14.2 14.3 14.2 7.4 0 13-4.9 13-11.4 0-5.8-4.2-9.8-9.8-9.8-4.7 0-8.1 3.1-8.1 7.2 0 3.3 2.4 5.7 5.7 5.7 2.5 0 4.4-1.6 4.4-3.8 0-1.7-1.2-2.9-2.9-2.9" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"/>
+        <path d="M23.5 42.5c11.1 0 19.2-7.5 19.2-17.8 0-5.1-2.1-9.5-5.8-12.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" opacity=".58"/>
+      </svg>
+      <span>UNDESK<span class="brand-domain">.cc</span></span>
+    </a>
     <nav>
       <button data-page="home">Главная</button>
       <button data-page="about">О сайте</button>
       <button data-page="sections">Разделы</button>
-      <button id="statsButton" type="button">Статистика</button>
+      <button id="statsButton" type="button" hidden>Статистика</button>
     </nav>
   </header>
   <main>
@@ -74,7 +80,7 @@
     <p>UNDESK использует простую статистику посещений: время, тип устройства, браузер и открытые разделы. IP-адреса и личные данные не сохраняются. Разрешить сбор этой статистики?</p>
     <div><button id="analyticsAccept" class="primary" type="button">Разрешить</button><button id="analyticsDecline" type="button">Не разрешать</button></div>
   </div>
-  <footer><span>UNDESK</span><button id="logoutButton" class="logout">Выйти</button></footer>
+  <footer><span>UNDESK</span><div class="footer-actions"><button id="adminButton" class="logout">Админ-доступ</button><button id="logoutButton" class="logout">Выйти</button></div></footer>
   <script src="/app.js"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@ const pageNames = { login: "Вход", home: "Главная", about: "О сай
 let currentSection = "personal";
 let content = { personal: "", ideas: "", archive: "" };
 let loggedIn = false;
+let isAdmin = false;
 let saveTimer;
 
 function analyticsAllowed() { return localStorage.getItem("undeskAnalyticsConsent") === "yes"; }
@@ -44,6 +45,9 @@ async function enter() {
   loggedIn = true;
   document.getElementById("login").classList.remove("active");
   document.querySelectorAll(".topbar nav button, .brand").forEach(el => el.style.display = "");
+  const me = await api("/api/me");
+  isAdmin = me.isAdmin === true;
+  document.getElementById("statsButton").hidden = !isAdmin;
   await loadData();
   show("home");
 }
@@ -89,6 +93,8 @@ async function save() {
 document.getElementById("logoutButton").addEventListener("click", async () => {
   try { await api("/api/logout", { method: "POST" }); } catch {}
   loggedIn = false;
+  isAdmin = false;
+  document.getElementById("statsButton").hidden = true;
   show("login");
 });
 async function loadStats() {
@@ -114,8 +120,27 @@ async function loadStats() {
       </table></div>`;
   } catch (err) { box.textContent = "Не удалось загрузить статистику: " + err.message; }
 }
-document.getElementById("statsButton").addEventListener("click", async () => {
+document.getElementById("adminButton").addEventListener("click", async () => {
   if (!loggedIn) return;
+  if (!isAdmin) {
+    const code = window.prompt("Введите администраторский код:");
+    if (code === null) return;
+    try {
+      await api("/api/admin/login", { method: "POST", body: JSON.stringify({ code }) });
+      isAdmin = true;
+      document.getElementById("statsButton").hidden = false;
+      show("stats");
+      await loadStats();
+    } catch (err) {
+      window.alert(err.message);
+    }
+    return;
+  }
+  show("stats");
+  await loadStats();
+});
+document.getElementById("statsButton").addEventListener("click", async () => {
+  if (!loggedIn || !isAdmin) return;
   show("stats");
   await loadStats();
 });
@@ -171,7 +196,7 @@ setInterval(async () => {
 async function checkSession() {
   try {
     const me = await api("/api/me");
-    if (me.authenticated) await enter();
+    if (me.authenticated) { isAdmin = me.isAdmin === true; await enter(); }
     else show("login");
   } catch { show("login"); }
 }

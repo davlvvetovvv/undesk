@@ -9,6 +9,7 @@ const PORT = process.env.PORT || 3000;
 const ACCESS_CODE = process.env.ACCESS_CODE;
 const SESSION_SECRET = process.env.SESSION_SECRET;
 const DATABASE_URL = process.env.DATABASE_URL;
+const ADMIN_CODE = process.env.ADMIN_CODE;
 
 if (!ACCESS_CODE || !SESSION_SECRET || !DATABASE_URL) {
   console.error("Missing ACCESS_CODE, SESSION_SECRET, or DATABASE_URL environment variable.");
@@ -90,7 +91,18 @@ app.post("/api/logout", (req, res) => {
   res.json({ ok: true });
 });
 app.get("/api/me", (req, res) => {
-  res.json({ authenticated: req.session?.authenticated === true });
+  res.json({
+    authenticated: req.session?.authenticated === true,
+    isAdmin: req.session?.isAdmin === true
+  });
+});
+
+app.post("/api/admin/login", requireAuth, loginLimiter, (req, res) => {
+  if (!ADMIN_CODE) return res.status(503).json({ error: "Администраторский доступ ещё не настроен." });
+  const code = String(req.body?.code ?? "");
+  if (code !== ADMIN_CODE) return res.status(401).json({ error: "Неверный администраторский код." });
+  req.session.isAdmin = true;
+  res.json({ ok: true });
 });
 
 app.get("/api/data", requireAuth, async (req, res, next) => {
@@ -143,6 +155,7 @@ app.post("/api/analytics", async (req, res, next) => {
 });
 
 app.get("/api/analytics/stats", requireAuth, async (req, res, next) => {
+  if (req.session?.isAdmin !== true) return res.status(403).json({ error: "Нет доступа." });
   try {
     const [totals, recent] = await Promise.all([
       pool.query(`
