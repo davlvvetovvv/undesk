@@ -82,20 +82,6 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   show("login");
 });
 
-function makeBinary() {
-  const wall = document.getElementById("binaryWall");
-  const pattern = "1010101 0101010 0011010 1100101 ";
-  for (let i = 0; i < 34; i++) {
-    const row = document.createElement("div");
-    row.className = "binary-row";
-    row.style.top = `${i * 3.2}%`;
-    row.style.left = `${(i % 3) * -10}%`;
-    row.style.animationDuration = `${45 + (i % 8) * 13}s`;
-    row.textContent = pattern.repeat(22);
-    wall.appendChild(row);
-  }
-}
-makeBinary();
 checkSession();
 setInterval(async () => {
   if (!loggedIn || !document.getElementById("editor").classList.contains("active")) return;

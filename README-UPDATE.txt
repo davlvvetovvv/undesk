@@ -1,12 +1,11 @@
-UNDESK.cc — falling binary digits background
+UNDESK.cc — black-screen fix
 
-Replace these files in your GitHub repository:
+In GitHub, replace ONLY:
 - public/index.html
 - public/app.js
 
 Append the contents of public/analytics-additions.css to the END of your existing public/style.css.
-Do not replace your existing style.css.
+Do NOT replace the whole style.css.
 
-This adds a subtle monochrome 0/1 rain falling from top to bottom behind the site content.
-It respects the visitor's reduced-motion accessibility setting.
-Commit the changes in GitHub; Render should redeploy automatically.
+This removes an unused background layer and fixes an extra closing HTML tag while keeping the falling 0/1 canvas.
+Then Commit changes. Wait for Render to finish deploying, then hard-refresh the site.
