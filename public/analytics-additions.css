@@ -11,3 +11,14 @@
   letter-spacing:.14em;
 }
 h1{font-weight:800}
+
+/* Falling binary digits background */
+#digitRain{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:.72;
+}
+body{position:relative;background:#080808}
+.topbar, main, footer{position:relative;z-index:1}

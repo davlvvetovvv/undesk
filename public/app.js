@@ -115,3 +115,58 @@ async function checkSession() {
     else show("login");
   } catch { show("login"); }
 }
+
+
+// Subtle monochrome binary rain background
+(function initDigitRain() {
+  const canvas = document.getElementById("digitRain");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const chars = "010101001101010";
+  const fontSize = 14;
+  let columns = [];
+  let width = 0;
+  let height = 0;
+  let raf = 0;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    columns = Array.from({ length: Math.ceil(width / fontSize) }, () =>
+      Math.random() * (height / fontSize)
+    );
+  }
+
+  function draw() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
+    ctx.fillRect(0, 0, width, height);
+    ctx.font = `${fontSize}px monospace`;
+    ctx.textAlign = "center";
+
+    for (let i = 0; i < columns.length; i++) {
+      const digit = chars[Math.floor(Math.random() * chars.length)];
+      const x = i * fontSize + fontSize / 2;
+      const y = columns[i] * fontSize;
+      ctx.fillStyle = Math.random() > 0.88
+        ? "rgba(235, 235, 235, 0.38)"
+        : "rgba(180, 180, 180, 0.16)";
+      ctx.fillText(digit, x, y);
+      if (y > height && Math.random() > 0.975) columns[i] = 0;
+      else columns[i] += 0.42 + Math.random() * 0.35;
+    }
+    if (!reduceMotion) raf = requestAnimationFrame(draw);
+  }
+
+  resize();
+  ctx.fillStyle = "#080808";
+  ctx.fillRect(0, 0, width, height);
+  if (!reduceMotion) draw();
+  window.addEventListener("resize", resize, { passive: true });
+})();
